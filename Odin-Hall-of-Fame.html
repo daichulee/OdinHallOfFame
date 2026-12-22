@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Odín Hall of Fame</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: una sola columna angosta, formulario con filas repetibles arriba, resultado en vivo debajo, lista de jugadores al final. Grises y negros neutros, con modo claro y oscuro y selector de idioma. */
+:root {
+  --bg: #efefef;
+  --surface: #ffffff;
+  --line: #d9d9d9;
+  --ink: #161616;
+  --muted: #5f5f5f;
+  --accent: #2457f5;
+  --accent-ink: #ffffff;
+  --odin: #2b2b2b;
+  --odin-bg: #e4e4e4;
+  --mail: #2b2b2b;
+  --mail-bg: #f7f7f7;
+  --danger: #a3362b;
+  --font-head: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111111;
+    --surface: #1b1b1b;
+    --line: #303030;
+    --ink: #ececec;
+    --muted: #a1a1a1;
+    --accent: #7d9bff;
+    --accent-ink: #0a1230;
+    --odin: #e6e6e6;
+    --odin-bg: #2a2a2a;
+    --mail: #e6e6e6;
+    --mail-bg: #202020;
+    --danger: #ee8d83;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111111;
+  --surface: #1b1b1b;
+  --line: #303030;
+  --ink: #ececec;
+  --muted: #a1a1a1;
+  --accent: #7d9bff;
+  --accent-ink: #0a1230;
+  --odin: #e6e6e6;
+  --odin-bg: #2a2a2a;
+  --mail: #e6e6e6;
+  --mail-bg: #202020;
+  --danger: #ee8d83;
+  color-scheme: dark;
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 22px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1 { font-family: var(--font-head); font-size: 1.7rem; line-height: 1.1; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; }
+.top .sub { grid-column: 1 / -1; }
+.ctrls { flex: none; display: flex; flex-direction: row; gap: 8px; align-items: center; }
+.sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 18px; }
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+label, .lbl { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.hint { font-size: 0.78rem; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ghead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
+label[for="name"] { color: var(--accent); }
+.ghead .lbl.o { color: var(--accent); }
+.ghead .lbl.m { color: var(--accent); }
+input[type="text"], input[type="number"] {
+  width: 100%; min-height: 46px; padding: 0 12px; font: inherit; font-size: 16px;
+  color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+}
+input[type="text"], button { -webkit-appearance: none; appearance: none; }
+.fatal { border: 1px solid var(--danger); color: var(--danger); border-radius: 10px; padding: 12px 14px; font-size: 0.85rem; overflow-wrap: anywhere; margin: 0; }
+input.num { font-family: var(--font-head); font-variant-numeric: tabular-nums; font-size: 1.1rem; }
+input::placeholder { color: var(--muted); opacity: 0.7; }
+:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+.rows { display: flex; flex-direction: column; gap: 8px; }
+.rw { display: grid; gap: 4px 8px; align-items: center; }
+.rw.odin { grid-template-columns: minmax(0, 1fr) 42px; }
+.rw.mail { grid-template-columns: minmax(0, 1fr) 100px 42px; }
+.x { width: 42px; min-height: 46px; padding: 0; font: inherit; font-size: 1.2rem; line-height: 1; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.conv { grid-column: 1 / -1; font-size: 0.78rem; color: var(--mail); font-variant-numeric: tabular-nums; margin: -2px 0 4px 2px; }
+.conv:empty { display: none; }
+.conv.bad { color: var(--danger); }
+button.add { align-self: flex-start; min-height: 40px; padding: 0 14px; font: inherit; font-weight: 500; cursor: pointer; color: var(--ink); background: transparent; border: 1px dashed var(--ink); border-radius: 8px; }
+
+select { min-height: 46px; padding: 0 8px; font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.selw { position: relative; }
+.selw select { width: 100%; -webkit-appearance: none; appearance: none; padding: 0 32px 0 12px; }
+.selw::after { content: ""; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.ctrls select { min-height: 40px; font-weight: 500; }
+#theme { width: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+#theme svg { width: 20px; height: 20px; display: block; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button.primary {
+  flex: 1 1 160px; min-height: 48px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer;
+  color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 8px;
+}
+button.ghost {
+  min-height: 40px; padding: 0 14px; font: inherit; font-weight: 500; cursor: pointer;
+  color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px;
+}
+button.ghost.warn { color: var(--danger); border-color: var(--danger); }
+.err { color: var(--danger); font-size: 0.85rem; min-height: 1.2em; margin: 0; }
+
+.result { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cell { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cell .k { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
+.cell .v { font-family: var(--font-head); font-weight: 600; font-size: 1.35rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cell .eq { font-size: 0.78rem; opacity: 0.85; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cell.odin { background: var(--odin-bg); color: var(--odin); }
+.cell.mail { background: var(--mail-bg); color: var(--mail); }
+.cell.total { grid-column: 1 / -1; border-color: transparent; background: var(--ink); color: var(--bg); }
+.cell.total .v { font-size: 2rem; }
+
+.listhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
+.listhead h2 { font-family: var(--font-head); font-size: 1.1rem; margin: 0; }
+.listhead .stat { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tools label.chk { display: inline-flex; gap: 8px; align-items: center; text-transform: none; letter-spacing: 0; font-size: 0.88rem; font-weight: 500; color: var(--ink); min-height: 40px; margin-right: auto; }
+.tools input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+ul.entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+li.entry { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
+li.entry .name { font-family: var(--font-head); font-weight: 600; font-size: 1.05rem; overflow-wrap: anywhere; }
+.rank { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; margin-right: 8px; }
+li.entry .total { font-family: var(--font-head); font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; text-align: right; }
+li.entry .meta { grid-column: 1 / -1; color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 2px; }
+li.entry .meta b { font-weight: 600; }
+li.entry .meta .o { color: var(--odin); }
+li.entry .meta .m { color: var(--mail); }
+li.entry .acts { grid-column: 1 / -1; display: flex; gap: 14px; }
+.link { background: none; border: 0; padding: 6px 0; font: inherit; font-size: 0.82rem; font-weight: 500; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.link.del { color: var(--danger); }
+.empty { border: 1px dashed var(--line); border-radius: 10px; padding: 18px; color: var(--muted); text-align: center; font-size: 0.9rem; }
+textarea.fallback { width: 100%; min-height: 120px; font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.note { font-size: 0.78rem; color: var(--muted); margin: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <noscript><p class="fatal">Abrí esta página en un navegador (Safari, Chrome) con JavaScript activado. / Open this page in a browser (Safari, Chrome) with JavaScript enabled.</p></noscript>
+  <p class="fatal" id="fatal" role="alert" hidden></p>
+  <header class="top">
+    <h1>Odín Hall of Fame</h1>
+    <div class="ctrls">
+      <button type="button" class="ghost" id="theme"></button>
+      <div class="selw">
+        <select id="lang" data-i18n-aria="lang_aria">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+    <p class="sub" data-i18n="sub"></p>
+  </header>
+
+  <form class="card" id="form" autocomplete="off">
+    <div class="field">
+      <label for="name" data-i18n="player"></label>
+      <input type="text" id="name" data-i18n-ph="player_ph" maxlength="40">
+    </div>
+
+    <div class="field">
+      <div class="ghead">
+        <span class="lbl o" data-i18n="odin_title"></span>
+        <span class="hint" data-i18n="odin_hint"></span>
+      </div>
+      <div class="rows" id="odinRows"></div>
+      <button type="button" class="add" id="addOdin" data-i18n="add_odin"></button>
+    </div>
+
+    <div class="field">
+      <div class="ghead">
+        <span class="lbl m" data-i18n="mail_title"></span>
+        <span class="hint" data-i18n="mail_hint"></span>
+      </div>
+      <div class="rows" id="mailRows"></div>
+      <button type="button" class="add" id="addMail" data-i18n="add_mail"></button>
+    </div>
+
+    <p class="err" id="err" role="alert"></p>
+    <div class="row-btns">
+      <button type="submit" class="primary" id="save"></button>
+      <button type="button" class="ghost" id="cancel" data-i18n="cancel" hidden></button>
+    </div>
+  </form>
+
+  <section class="result" aria-live="polite" data-i18n-aria="res_aria">
+    <div class="cell odin"><span class="k" data-i18n="k_odin"></span><span class="v" id="rOdin">0</span><span class="eq" id="rOdinN">&nbsp;</span></div>
+    <div class="cell mail"><span class="k" data-i18n="k_mail"></span><span class="v" id="rMail">0</span><span class="eq" id="rEq">&nbsp;</span></div>
+    <div class="cell total"><span class="k" data-i18n="k_total"></span><span class="v" id="rTotal">0</span></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div class="listhead">
+      <h2 data-i18n="list_title"></h2>
+      <span class="stat" id="stat"></span>
+    </div>
+    <p class="note" data-i18n="store_note"></p>
+    <div class="tools">
+      <label class="chk"><input type="checkbox" id="group"> <span data-i18n="group"></span></label>
+      <button type="button" class="ghost" id="copy" data-i18n="copy"></button>
+      <button type="button" class="ghost warn" id="clear" data-i18n="clear"></button>
+    </div>
+    <div id="fallbackBox" hidden>
+      <p class="note" data-i18n="fb_note"></p>
+      <textarea class="fallback" id="fallback" readonly></textarea>
+    </div>
+    <ul class="entries" id="list"></ul>
+    <p class="note" data-i18n="love_note"></p>
+  </section>
+</div>
+
+<script>
+function kvkMain() {
+  var KEY = 'kvk-muertes-v2';
+  var OLD_KEY = 'kvk-muertes-v1';
+  var PCTS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
+  var entries = [];
+  var pct = 70;
+  var editingId = null;
+  var clearArmed = false;
+  var clearTimer = null;
+  var fOdin = [{ v: '' }];
+  var fMail = [{ v: '', pct: 70, manual: false }];
+  var lang = 'en';
+
+  /* Textos */
+  var I18N = {
+    es: {
+      sub: 'Subí las capturas de cada jugador: las de la estatua de Odín y las del correo. Cada correo se convierte en muertes totales con su porcentaje.',
+      theme_light: 'Modo claro', theme_dark: 'Modo oscuro', lang_aria: 'Idioma',
+      player: 'Jugador', player_ph: 'Nombre de usuario',
+      odin_title: 'Estatua de Odín', odin_hint: 'opcional · una fila por captura, con las muertes del día',
+      add_odin: '+ Otra captura de Odín',
+      mail_title: 'Correo', mail_hint: 'opcional · una fila por captura, con las tropas revividas y su porcentaje',
+      pct_label: 'Porcentaje de revivir', pct_hint: 'se aplica a todas las filas; cada una se puede cambiar',
+      add_mail: '+ Otra captura del correo',
+      save_add: 'Agregar a la lista', save_edit: 'Guardar cambios', cancel: 'Cancelar edición',
+      res_aria: 'Resultado', k_odin: 'Odín', k_mail: 'Correo', k_total: 'Total del jugador',
+      list_title: 'Lista cargada', group: 'Sumar por jugador', copy: 'Copiar lista', copied: 'Copiado',
+      clear: 'Vaciar', clear_sure: '¿Seguro? Tocá otra vez',
+      fb_note: 'Tu navegador no dejó copiar solo. Seleccioná y copiá este texto:',
+      store_note: 'La lista queda guardada solo en este navegador. Antes de cambiar de dispositivo, usá "Copiar lista".',
+      love_note: 'Gol, dejá de sobreesforzarte tanto y aprendé a delegar, ily (\u00a0˘\u00a0³˘)',
+      ph_odin: function (n) { return 'Ej: ' + n; }, ph_other: 'Otra captura',
+      aria_odin: function (i) { return 'Muertes de Odín, captura ' + i; },
+      aria_mail: function (i) { return 'Tropas revividas del correo, captura ' + i; },
+      aria_pct: function (i) { return 'Porcentaje de revivir, captura ' + i; },
+      aria_remove: 'Quitar esta captura',
+      no_pct: 'Falta el porcentaje',
+      conv: function (n) { return '→ ' + n + ' muertes totales'; },
+      cap: function (n) { return n + (n === 1 ? ' captura' : ' capturas'); },
+      revived: function (n) { return n + ' revividas'; },
+      err_name: 'Falta el nombre del jugador.',
+      err_pct: 'Hay una captura del correo sin porcentaje.',
+      err_none: 'Cargá al menos una captura de Odín o del correo.',
+      stat: function (np, g) { return np + (np === 1 ? ' jugador' : ' jugadores') + ' · total ' + g; },
+      empty: 'Todavía no cargaste a nadie. Completá el formulario y tocá "Agregar a la lista".',
+      edit: 'Editar', remove: 'Quitar'
+    },
+    en: {
+      sub: "Upload each player's screenshots: the Odin statue ones and the mail ones. Each mail is converted into total deaths using its percentage.",
+      theme_light: 'Light mode', theme_dark: 'Dark mode', lang_aria: 'Language',
+      player: 'Player', player_ph: 'Username',
+      odin_title: 'Odin statue', odin_hint: "optional · one row per screenshot, with that day's deaths",
+      add_odin: '+ Another Odin screenshot',
+      mail_title: 'Mail', mail_hint: 'optional · one row per screenshot, with revived troops and its percentage',
+      pct_label: 'Revive percentage', pct_hint: 'applies to every row; each one can be changed',
+      add_mail: '+ Another mail screenshot',
+      save_add: 'Add to list', save_edit: 'Save changes', cancel: 'Cancel editing',
+      res_aria: 'Result', k_odin: 'Odin', k_mail: 'Mail', k_total: 'Player total',
+      list_title: 'Loaded list', group: 'Sum by player', copy: 'Copy list', copied: 'Copied',
+      clear: 'Clear', clear_sure: 'Sure? Tap again',
+      fb_note: "Your browser wouldn't copy automatically. Select and copy this text:",
+      store_note: 'The list is saved only in this browser. Before switching devices, use "Copy list".',
+      love_note: 'Gol, stop overworking yourself so much and learn to delegate, ily (\u00a0˘\u00a0³˘)',
+      ph_odin: function (n) { return 'e.g. ' + n; }, ph_other: 'Another screenshot',
+      aria_odin: function (i) { return 'Odin deaths, screenshot ' + i; },
+      aria_mail: function (i) { return 'Revived troops from mail, screenshot ' + i; },
+      aria_pct: function (i) { return 'Revive percentage, screenshot ' + i; },
+      aria_remove: 'Remove this screenshot',
+      no_pct: 'Missing percentage',
+      conv: function (n) { return '→ ' + n + ' total deaths'; },
+      cap: function (n) { return n + (n === 1 ? ' screenshot' : ' screenshots'); },
+      revived: function (n) { return n + ' revived'; },
+      err_name: 'The player name is missing.',
+      err_pct: 'A mail screenshot has no percentage.',
+      err_none: 'Add at least one Odin or mail screenshot.',
+      stat: function (np, g) { return np + (np === 1 ? ' player' : ' players') + ' · total ' + g; },
+      empty: 'Nobody added yet. Fill in the form and tap "Add to list".',
+      edit: 'Edit', remove: 'Remove'
+    }
+  };
+  function t(k, a, b) { var s = I18N[lang][k]; return typeof s === 'function' ? s(a, b) : s; }
+
+  function $(id) { return document.getElementById(id); }
+  function num(s) { var d = String(s || '').replace(/\D/g, ''); return d ? parseInt(d, 10) : 0; }
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : '.'); }
+  function validPct(p) { var v = parseInt(p, 10); return (v >= 1 && v <= 100) ? v : 0; }
+  function conv(revived, p) { return (revived > 0 && p > 0) ? Math.round(revived * 100 / p) : 0; }
+  function cap(n) { return t('cap', n); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* Guardado */
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (Array.isArray(d.entries)) entries = d.entries;
+        return;
+      }
+      var old = localStorage.getItem(OLD_KEY);
+      if (old) {
+        var o = JSON.parse(old);
+        if (Array.isArray(o.entries)) {
+          entries = o.entries.map(function (e) {
+            return { id: e.id, name: e.name, odin: e.odin ? [e.odin] : [], mail: e.mail ? [{ a: e.mail, p: e.pct }] : [] };
+          });
+        }
+      }
+    } catch (e) {}
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ entries: entries })); } catch (e) {}
+  }
+
+  /* Porcentaje */
+  function fillPct(sel, value) {
+    sel.textContent = '';
+    var list = PCTS.slice(), v = validPct(value);
+    if (v && list.indexOf(v) === -1) { list.push(v); list.sort(function (x, y) { return x - y; }); }
+    list.forEach(function (p) {
+      var o = document.createElement('option'); o.value = String(p); o.textContent = p + '%'; sel.appendChild(o);
+    });
+    sel.value = String(v || pct);
+  }
+
+  /* Filas del formulario */
+  function bindAmount(inp, r, arr, addFn, onChange) {
+    inp.addEventListener('input', function () { r.v = inp.value; onChange(); preview(); });
+    inp.addEventListener('focus', function () { var n = num(inp.value); inp.value = n ? String(n) : ''; r.v = inp.value; });
+    inp.addEventListener('blur', function () { var n = num(inp.value); inp.value = n ? fmt(n) : ''; r.v = inp.value; onChange(); preview(); });
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      if (arr[arr.length - 1] === r && num(inp.value) > 0) addFn(true);
+    });
+  }
+  function removeBtn(arr, i, rerender) {
+    var x = el('button', 'x', '×');
+    x.type = 'button'; x.setAttribute('aria-label', t('aria_remove'));
+    x.addEventListener('click', function () {
+      if (arr.length > 1) arr.splice(i, 1); else arr[0].v = '';
+      rerender(); preview();
+    });
+    return x;
+  }
+
+  function renderOdin(focusLast) {
+    var box = $('odinRows'); box.textContent = '';
+    fOdin.forEach(function (r, i) {
+      var w = el('div', 'rw odin');
+      var inp = el('input', 'num');
+      inp.type = 'text'; inp.inputMode = 'numeric'; inp.value = r.v;
+      inp.placeholder = i === 0 ? t('ph_odin', fmt(2000000)) : t('ph_other');
+      inp.setAttribute('aria-label', t('aria_odin', i + 1));
+      bindAmount(inp, r, fOdin, addOdin, function () {});
+      w.appendChild(inp); w.appendChild(removeBtn(fOdin, i, renderOdin));
+      box.appendChild(w);
+      if (focusLast && i === fOdin.length - 1) setTimeout(function () { inp.focus(); }, 0);
+    });
+  }
+  function addOdin(focus) { fOdin.push({ v: '' }); renderOdin(focus); }
+
+  function convText(r) {
+    var n = num(r.v), p = validPct(r.pct);
+    if (!n) return { t: '', bad: false };
+    if (!p) return { t: t('no_pct'), bad: true };
+    return { t: t('conv', fmt(conv(n, p))), bad: false };
+  }
+  function renderMail(focusLast) {
+    var box = $('mailRows'); box.textContent = '';
+    fMail.forEach(function (r, i) {
+      var w = el('div', 'rw mail');
+      var inp = el('input', 'num');
+      inp.type = 'text'; inp.inputMode = 'numeric'; inp.value = r.v;
+      inp.placeholder = i === 0 ? t('ph_odin', fmt(1000000)) : t('ph_other');
+      inp.setAttribute('aria-label', t('aria_mail', i + 1));
+      var pi = el('select');
+      pi.setAttribute('aria-label', t('aria_pct', i + 1));
+      fillPct(pi, r.pct);
+      var cv = el('div', 'conv');
+      function showConv() { var c = convText(r); cv.textContent = c.t; cv.className = 'conv' + (c.bad ? ' bad' : ''); }
+      bindAmount(inp, r, fMail, addMail, showConv);
+      pi.addEventListener('change', function () { r.pct = pi.value; r.manual = true; showConv(); preview(); });
+      var sw = el('div', 'selw'); sw.appendChild(pi);
+      w.appendChild(inp); w.appendChild(sw); w.appendChild(removeBtn(fMail, i, renderMail)); w.appendChild(cv);
+      showConv();
+      box.appendChild(w);
+      if (focusLast && i === fMail.length - 1) setTimeout(function () { inp.focus(); }, 0);
+    });
+  }
+  function addMail(focus) { fMail.push({ v: '', pct: pct, manual: false }); renderMail(focus); }
+  $('addOdin').addEventListener('click', function () { addOdin(true); });
+  $('addMail').addEventListener('click', function () { addMail(true); });
+
+  /* Vista previa */
+  function preview() {
+    var os = 0, on = 0, mr = 0, mt = 0, mn = 0;
+    fOdin.forEach(function (r) { var n = num(r.v); if (n) { os += n; on++; } });
+    fMail.forEach(function (r) { var n = num(r.v); if (n) { mr += n; mn++; mt += conv(n, validPct(r.pct)); } });
+    $('rOdin').textContent = fmt(os);
+    $('rOdinN').textContent = on ? cap(on) : '\u00a0';
+    $('rMail').textContent = fmt(mt);
+    $('rEq').textContent = mn ? t('revived', fmt(mr)) + ' · ' + cap(mn) : '\u00a0';
+    $('rTotal').textContent = fmt(os + mt);
+  }
+
+  /* Guardar entrada */
+  function resetForm() {
+    $('name').value = '';
+    fOdin = [{ v: '' }]; fMail = [{ v: '', pct: pct, manual: false }];
+    editingId = null; $('save').textContent = t('save_add'); $('cancel').hidden = true;
+    $('err').textContent = '';
+    renderOdin(); renderMail(); preview();
+  }
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var name = $('name').value.trim();
+    var odin = [], mail = [], missingPct = false;
+    fOdin.forEach(function (r) { var n = num(r.v); if (n) odin.push(n); });
+    fMail.forEach(function (r) {
+      var n = num(r.v); if (!n) return;
+      var p = validPct(r.pct);
+      if (!p) { missingPct = true; return; }
+      mail.push({ a: n, p: p });
+    });
+    if (!name) { $('err').textContent = t('err_name'); $('name').focus(); return; }
+    if (missingPct) { $('err').textContent = t('err_pct'); return; }
+    if (!odin.length && !mail.length) { $('err').textContent = t('err_none'); return; }
+    var item = { id: editingId || String(Date.now()) + Math.random().toString(36).slice(2, 6), name: name, odin: odin, mail: mail };
+    if (editingId) {
+      entries = entries.map(function (e) { return e.id === editingId ? item : e; });
+    } else {
+      entries.unshift(item);
+    }
+    save(); resetForm(); render(); $('name').focus();
+  });
+  $('cancel').addEventListener('click', resetForm);
+
+  /* Lista */
+  function summarize(e) {
+    var os = 0, mr = 0, mt = 0, ps = [];
+    e.odin.forEach(function (n) { os += n; });
+    e.mail.forEach(function (m) { mr += m.a; mt += conv(m.a, m.p); if (ps.indexOf(m.p) === -1) ps.push(m.p); });
+    return { odin: os, odinN: e.odin.length, mail: mr, mt: mt, mailN: e.mail.length, pcts: ps, total: os + mt };
+  }
+  function rows(forceGroup) {
+    if (!forceGroup && !$('group').checked) {
+      return entries.map(function (e) { var s = summarize(e); s.id = e.id; s.name = e.name; return s; })
+        .sort(function (a, b) { return b.total - a.total; });
+    }
+    var map = {}, order = [];
+    entries.forEach(function (e) {
+      var k = e.name.toLowerCase(), s = summarize(e);
+      if (!map[k]) { map[k] = { id: null, name: e.name, odin: 0, odinN: 0, mail: 0, mt: 0, mailN: 0, pcts: [], total: 0 }; order.push(k); }
+      var r = map[k];
+      r.odin += s.odin; r.odinN += s.odinN; r.mail += s.mail; r.mt += s.mt; r.mailN += s.mailN; r.total += s.total;
+      s.pcts.forEach(function (p) { if (r.pcts.indexOf(p) === -1) r.pcts.push(p); });
+    });
+    return order.map(function (k) { return map[k]; }).sort(function (a, b) { return b.total - a.total; });
+  }
+  function lineText(r) {
+    return r.name + ': ' + fmt(r.total);
+  }
+
+  function render() {
+    var list = $('list'); list.textContent = '';
+    var rs = rows();
+    var grand = rs.reduce(function (s, r) { return s + r.total; }, 0);
+    var players = {};
+    entries.forEach(function (e) { players[e.name.toLowerCase()] = 1; });
+    var np = Object.keys(players).length;
+    $('stat').textContent = entries.length ? t('stat', np, fmt(grand)) : '';
+    if (!rs.length) {
+      list.appendChild(el('li', 'empty', t('empty')));
+      return;
+    }
+    rs.forEach(function (r, idx) {
+      var li = el('li', 'entry');
+      var nm = el('span', 'name');
+      nm.appendChild(el('span', 'rank', (idx + 1) + '.'));
+      nm.appendChild(document.createTextNode(r.name));
+      li.appendChild(nm);
+      li.appendChild(el('span', 'total', fmt(r.total)));
+      var meta = el('span', 'meta');
+      if (r.odinN) {
+        var o = el('span'); var ob = el('b', 'o', t('k_odin') + ' ' + fmt(r.odin)); o.appendChild(ob);
+        o.appendChild(document.createTextNode(' · ' + cap(r.odinN))); meta.appendChild(o);
+      }
+      if (r.mailN) {
+        var m = el('span'); var mb = el('b', 'm', t('k_mail') + ' ' + fmt(r.mail) + ' → ' + fmt(r.mt)); m.appendChild(mb);
+        m.appendChild(document.createTextNode(' · ' + cap(r.mailN) + ' · ' + r.pcts.join('/') + '%')); meta.appendChild(m);
+      }
+      li.appendChild(meta);
+      if (r.id) {
+        var acts = el('div', 'acts');
+        var ed = el('button', 'link', t('edit')); ed.type = 'button';
+        ed.addEventListener('click', function () { edit(r.id); });
+        var dl = el('button', 'link del', t('remove')); dl.type = 'button';
+        dl.addEventListener('click', function () {
+          entries = entries.filter(function (e) { return e.id !== r.id; });
+          if (editingId === r.id) resetForm();
+          save(); render();
+        });
+        acts.appendChild(ed); acts.appendChild(dl); li.appendChild(acts);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function edit(id) {
+    var e = entries.filter(function (x) { return x.id === id; })[0];
+    if (!e) return;
+    editingId = id;
+    $('name').value = e.name;
+    fOdin = e.odin.length ? e.odin.map(function (n) { return { v: fmt(n) }; }) : [{ v: '' }];
+    fMail = e.mail.length ? e.mail.map(function (m) { return { v: fmt(m.a), pct: m.p, manual: true }; }) : [{ v: '', pct: pct, manual: false }];
+    $('save').textContent = t('save_edit'); $('cancel').hidden = false; $('err').textContent = '';
+    renderOdin(); renderMail(); preview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('group').addEventListener('change', render);
+
+  /* Copiar */
+  $('copy').addEventListener('click', function () {
+    var rs = rows(true);
+    if (!rs.length) return;
+    var text = rs.map(function (r, i) { return (i + 1) + '. ' + lineText(r); }).join('\n');
+    var box = $('fallbackBox'), ta = $('fallback');
+    function showFallback() { ta.value = text; box.hidden = false; ta.focus(); ta.select(); }
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        box.hidden = true;
+        var b = $('copy'); b.textContent = t('copied'); setTimeout(function () { b.textContent = t('copy'); }, 1600);
+      }, showFallback);
+    } catch (e) { showFallback(); }
+  });
+
+  /* Vaciar (dos toques) */
+  $('clear').addEventListener('click', function () {
+    var b = $('clear');
+    if (!entries.length) return;
+    if (!clearArmed) {
+      clearArmed = true; b.textContent = t('clear_sure');
+      clearTimer = setTimeout(function () { clearArmed = false; b.textContent = t('clear'); }, 3500);
+      return;
+    }
+    clearTimeout(clearTimer); clearArmed = false; b.textContent = t('clear');
+    entries = []; resetForm(); save(); render();
+  });
+
+  /* Tema */
+  var root = document.documentElement;
+  function effectiveTheme() {
+    var th = root.getAttribute('data-theme');
+    if (th === 'light' || th === 'dark') return th;
+    return (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  function themeLabel() {
+    var dark = effectiveTheme() === 'dark', b = $('theme'), txt = dark ? t('theme_light') : t('theme_dark');
+    b.innerHTML = dark ? SUN : MOON;
+    b.setAttribute('aria-label', txt); b.title = txt;
+  }
+  try { var st = localStorage.getItem('kvk-theme'); if (st === 'light' || st === 'dark') root.setAttribute('data-theme', st); } catch (e) {}
+  $('theme').addEventListener('click', function () {
+    var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('kvk-theme', next); } catch (e) {}
+    themeLabel();
+  });
+
+  /* Idioma */
+  function applyLang() {
+    root.setAttribute('lang', lang);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function (n) { n.placeholder = t(n.getAttribute('data-i18n-ph')); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (n) { n.setAttribute('aria-label', t(n.getAttribute('data-i18n-aria'))); });
+    fOdin.forEach(function (r) { var n = num(r.v); r.v = n ? fmt(n) : ''; });
+    fMail.forEach(function (r) { var n = num(r.v); r.v = n ? fmt(n) : ''; });
+    clearTimeout(clearTimer); clearArmed = false;
+    $('save').textContent = editingId ? t('save_edit') : t('save_add');
+    $('err').textContent = '';
+    $('lang').value = lang;
+    themeLabel();
+    renderOdin(); renderMail(); preview(); render();
+  }
+  try { var sl = localStorage.getItem('kvk-lang'); if (sl === 'es' || sl === 'en') lang = sl; } catch (e) {}
+  $('lang').addEventListener('change', function () {
+    lang = $('lang').value === 'en' ? 'en' : 'es';
+    try { localStorage.setItem('kvk-lang', lang); } catch (e) {}
+    applyLang();
+  });
+
+  load();
+  fMail = [{ v: '', pct: pct, manual: false }];
+  applyLang();
+}
+try { kvkMain(); } catch (err) {
+  var fb = document.getElementById('fatal');
+  if (fb) { fb.textContent = 'Error: ' + (err && err.message ? err.message : err); fb.hidden = false; }
+}
+</script>
+</body>
+</html>
